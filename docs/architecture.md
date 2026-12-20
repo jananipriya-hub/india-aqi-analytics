@@ -2,7 +2,8 @@
 
 ```mermaid
 flowchart LR
-    A[Open-Meteo API<br/>10 Indian Cities, Hourly] -->|requests + .env| B[ingest_aqi.py<br/>Python Ingestion]
-    B -->|psycopg2 execute_values| C[(Neon PostgreSQL<br/>schema.sql)]
-    C --> D[views.sql<br/>vw_aqi_daily_summary]
-    D --> E[Power BI Dashboard<br/>india_aqi_dashboard.pbix]
+    ENV[.env<br/>DATABASE_URL] -.->|DB auth| ING[ingest_aqi.py]
+    API[Open-Meteo API<br/>Hourly AQI] -->|HTTPS GET JSON| ING
+    ING -->|psycopg2 execute_values<br/>ON CONFLICT DO NOTHING| DB[(Neon PostgreSQL<br/>schema.sql)]
+    DB --> VW[views.sql<br/>vw_aqi_daily_summary]
+    VW --> PBI[Power BI<br/>india_aqi_dashboard.pbix]
